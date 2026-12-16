@@ -26,7 +26,8 @@
   <header class="default-header">
     <nav class="navbar navbar-expand-lg  navbar-light">
       <div class="custom-container">
-        <a class="navbar-brand logo" href="https://dtss.in" aria-label="brand-logo">
+        <!-- <a class="navbar-brand logo" href="https://dtss.in" aria-label="brand-logo"> -->
+        <a class="navbar-brand logo" href="index.php" aria-label="brand-logo">
           <img src="img/logo.png" alt="dtss-company-logo" />
         </a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
