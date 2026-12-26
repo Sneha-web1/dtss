@@ -73,6 +73,7 @@ function dtss_admin_is_logged_in()
 
     if (isset($_SESSION['dtss_last_seen']) && (time() - $_SESSION['dtss_last_seen']) > DTSS_ADMIN_IDLE_TIMEOUT) {
         dtss_admin_logout();
+        $GLOBALS['dtss_session_expired'] = true;
         return false;
     }
 
@@ -84,7 +85,8 @@ function dtss_admin_is_logged_in()
 function dtss_admin_require_login()
 {
     if (!dtss_admin_is_logged_in()) {
-        header('Location: login.php?expired=1');
+        // Show the "session expired" message only when a session really timed out.
+        header('Location: login.php' . (!empty($GLOBALS['dtss_session_expired']) ? '?expired=1' : ''));
         exit;
     }
 }
