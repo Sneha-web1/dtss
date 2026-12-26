@@ -10,114 +10,18 @@
 <link rel="canonical" href="https://dtss.in/" />
 	<?php include 'head.php';?>
 </head>
-<script>
-    // Function to show the popup
-    function showPopup() {
-        const popup = document.getElementById('popupMessage');
-        const closeButton = document.getElementById('closePopupButton');
-        
-        // Show the popup after 10 seconds
-        setTimeout(() => {
-            popup.style.display = 'block';
-
-            // Hide the popup after 8 seconds (if not closed manually)
-            setTimeout(() => {
-                popup.style.display = 'none';
-            }, 12000); // Hide after 8 seconds
-        }, 5000); // Show after 10 seconds
-
-        // Close the popup when the close button is clicked
-        closeButton.addEventListener('click', () => {
-            popup.style.display = 'none';
-        });
-    }
-
-    // Show the popup when the page loads
-    window.onload = showPopup;
-</script>
-
 <style>
-  .linkedin-follow-button-wrapper {
-    display: flex;
-    justify-content: center;  /* Centers the button horizontally */
-    align-items: center;      /* Centers the button vertically */
-    padding: 20px;
-    background-color: #fcaf17; /* Light background color */
-    border: 2px solid #fcaf17;    /* Border around the button */
-    border-radius: 10px;       /* Rounded corners */
+  .audit-form-alert {
+    margin: 0 0 12px;
+    color: #721c24;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    padding: 8px;
+    text-align: left;
   }
-
-   .popup {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: #fff;
-            color: white;
-            
-            border-radius: 20px;
-            font-size: 18px;
-            z-index: 99999999999999999999;
-        }
-
-        .follow-btn {
-    border: 0;
-    border-left: 1px solid #FFFFFF;
-    background: #006097;
-    color: #fff;
-    padding: 50px 8px !important;
-    margin-left: -3px;
-}
-        .follow-container{
-          display: none !important;
-        }
-    .linkedin-follow-button-wrapper {
-        text-align: center;
-         margin-top: 0px !important;
-        
-    }
-
-    .linkedin-follow-button-wrapper p {
-        font-size: 18px !important;
-        color: #fff !important;
-        margin-top: 20px !important;
-        padding-right: 10px !important;
-       font-weight: bold;
-        font-family: 'Arial', sans-serif;
-    }
-
-    /* You can further add styles for the follow button itself if you want */
-    .IN-widget {
-        border-radius: 0px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-
 </style>
 <body>
-    <div class="popup" id="popupMessage" style="display:none;">
-    <div class="row p-2">
-        <div class="col-lg-6">
-            <div>
-                <img src="img/logo.png" alt="" style="width:100%">
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="linkedin-follow-button-wrapper" style="text-align: center; margin-top: 20px;">
-    <script src="https://platform.linkedin.com/in.js" type="text/javascript"> lang: en_US</script>
-    <!-- Custom label to display before the LinkedIn follow button -->
-    <p style="font-size: 16px; color: #0077b5;">Follow us on LinkedIn</p>
-    <script type="IN/FollowCompany" data-id="1302548" data-counter="right"></script>
-</div>
-
-        </div>
-        <!-- Close button -->
-        <button id="closePopupButton" style="position: absolute; top: 0px; right: 0px; padding: 5px; background-color: red; color: white; border: none; cursor: pointer;">
-          <i class="fa fa-close"></i>
-        </button>
-    </div>
-</div>
 	<?php include 'header.php';?>
 	<section class="home-banner-area">
   
@@ -126,6 +30,16 @@
   
     <h3>BOOK A FREE FACILITY AUDIT</h3>
     <form id="form1" data-parsley-validate="parsley" class="form-area contact-form text-right" action="store_facility_audit.php" method="post">
+      <?php
+        if (session_id() === '') { @session_start(); }
+        $auditError = isset($_SESSION['dtss_form_error']) && $_SESSION['dtss_form_error']['source'] === 'home'
+          ? $_SESSION['dtss_form_error'] : null;
+        $auditValues = isset($_SESSION['dtss_form_values']) ? $_SESSION['dtss_form_values'] : array();
+        unset($_SESSION['dtss_form_error'], $_SESSION['dtss_form_values']);
+      ?>
+      <?php if ($auditError): ?>
+        <div class="audit-form-alert" role="alert"><?php echo htmlspecialchars($auditError['message'], ENT_QUOTES, 'UTF-8'); ?></div>
+      <?php endif; ?>
       <input type="hidden" name="form_source" value="home">
           <!-- honeypot: hidden from humans, filled in by bots -->
           <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
@@ -134,16 +48,21 @@
 
      
       <div class="form-group">
-        <input type="text" class="form-control" id="name" name="name" aria-describedby="" placeholder="NAME*" required="">
+        <input type="text" class="form-control" id="name" name="name" placeholder="NAME*" required value="<?php echo htmlspecialchars(isset($auditValues['name']) ? $auditValues['name'] : '', ENT_QUOTES, 'UTF-8'); ?>">
       </div>
       <div class="form-group">
-        <input type="email" class="form-control" id="email" name="email" aria-describedby="" placeholder="WORK EMAIL*" required="">
+        <input type="email" class="form-control" id="email" name="email" placeholder="WORK EMAIL*" required value="<?php echo htmlspecialchars(isset($auditValues['email']) ? $auditValues['email'] : '', ENT_QUOTES, 'UTF-8'); ?>">
       </div>
       <div class="form-group">
-        <input type="text" class="form-control" id="phone" name="phone" aria-describedby="" placeholder="CONTACT NUMBER*" required="">
+        <input type="tel" class="form-control" id="phone" name="phone" placeholder="CONTACT NUMBER*" pattern="[0-9+ ()-]{10,15}" data-parsley-pattern="^[+]?[0-9 -]{10,15}$" data-parsley-pattern-message="Please enter a valid 10 to 15 digit contact number" required value="<?php echo htmlspecialchars(isset($auditValues['phone']) ? $auditValues['phone'] : (isset($auditValues['mobile_no']) ? $auditValues['mobile_no'] : ''), ENT_QUOTES, 'UTF-8'); ?>">
       </div>
       <div class="form-group">
-        <input type="text" class="form-control" id="organisation"  name="organization_name" aria-describedby="" placeholder="ORGNISATION NAME*" required="">
+        <input type="text" class="form-control" id="organisation" name="organization_name" placeholder="ORGNISATION NAME*" required value="<?php echo htmlspecialchars(isset($auditValues['organisation_name']) ? $auditValues['organisation_name'] : '', ENT_QUOTES, 'UTF-8'); ?>">
+      </div>
+      <div class="form-group text-left">
+        <label style="font-size:12px;line-height:18px;text-transform:none;margin-bottom:6px;"><input type="checkbox" name="privacy_consent" value="yes" required> I accept the <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.
+        </label>
+<p class="form-note" style="font-size:11px;line-height:16px;color:#555;text-align:left;margin:0 0 8px;">DTSS uses your details to respond to this request and keeps them up to 24 months.</p>
       </div>
       
       <button type="button" onclick="function_form_submit1();" class="submitbtn">Submit</button>

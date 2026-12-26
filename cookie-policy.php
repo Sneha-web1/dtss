@@ -113,7 +113,7 @@
 <h2>Cookie Policy</h2>
 
 <p class="last-update">
-Last Updated: June 03, 2026
+Last Updated: December 16, 2026
 </p>
 
 <p>
@@ -121,7 +121,7 @@ This Cookie Policy explains how DTSS ("Company", "We", "Us", or "Our") uses cook
 </p>
 
 <p>
-By continuing to use our website, you agree to the use of cookies in accordance with this Cookie Policy.
+Strictly necessary cookies are set automatically because the website cannot function without them. Optional technologies, including Google Tag Manager, LinkedIn Insight Tag, and Zendesk chat, are switched off by default and load only according to your cookie banner choice. You may accept all, reject all, or customize these choices individually, and change your choice at any time (see Section 6 below).
 </p>
 
 <h3>1. What Are Cookies?</h3>
@@ -233,14 +233,36 @@ Please note that disabling certain cookies may affect website functionality.
 <h3>6. Consent Management</h3>
 
 <p>
-When you first visit our website, you may be presented with a cookie consent banner allowing you to:
+When you first visit our website, a cookie banner lets you:
 </p>
 
 <ul>
-<li>Accept All Cookies</li>
-<li>Reject Non-Essential Cookies</li>
-<li>Customize Cookie Preferences</li>
+<li>Accept - allow analytics and marketing cookies.</li>
+<li>Reject - continue with only strictly necessary cookies.</li>
+<li>Manage Preferences - choose whether Google Tag Manager, LinkedIn Insight Tag, and Zendesk chat may load.</li>
 </ul>
+
+<p>
+You can change your choice at any time, on any page of this site, by clicking the
+“Manage Cookie Preferences” link in the footer, or the button below, which reopens the banner.
+</p>
+
+<p>
+<button type="button" id="reopenCookieBannerBtn" class="btn btn-sm" style="background:#fcaf17;color:#fff;border:none;padding:8px 18px;border-radius:3px;cursor:pointer;">
+Manage Cookie Preferences
+</button>
+</p>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var btn = document.getElementById("reopenCookieBannerBtn");
+  if (btn) {
+    btn.addEventListener("click", function () {
+      if (window.dtssConsent) { window.dtssConsent.reopen(); }
+    });
+  }
+});
+</script>
 
 <h3>7. Data Protection & Privacy</h3>
 
@@ -273,17 +295,20 @@ Subject to applicable laws including the Digital Personal Data Protection Act, 2
 We may update this Cookie Policy from time to time. Any changes will be posted on this page along with the revised effective date.
 </p>
 
-<h3>10. Contact Us</h3>
+<h3>10. Contact Us / Grievance Officer</h3>
 
 <p>
-If you have any questions regarding this Cookie Policy, please contact us:
+If you have any questions regarding this Cookie Policy, or wish to raise a grievance about how your personal data is processed, please contact our Grievance Officer, appointed under the Digital Personal Data Protection Act, 2023 and Rule 5(9) of the SPDI Rules, 2011:
 </p>
 
 <ul>
-<li>Email: <a href="mailto:info@dtss.in">info@dtss.in</a></li>
-<li>Website: <a href="https://dtss.in">https://dtss.in</a></li>
-<li>Contact Page: <a href="contact.php">Contact Us</a></li>
+<li>Email: <a href="mailto:contactus@dtss.in">contactus@dtss.in</a></li>
+<li>Contact Page: <a href="contact-us.php">Contact Us</a></li>
 </ul>
+
+<p>
+We will acknowledge and respond to grievances within one month of receipt, as required under the Digital Personal Data Protection Rules, 2025.
+</p>
 
 </div>
 

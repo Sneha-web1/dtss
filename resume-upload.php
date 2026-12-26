@@ -18,12 +18,15 @@
 <style type="text/css">
   .parsley-required, .parsley-type, .parsley-pattern, .parsley-minlength { color:#d93025; font-size:12px; }
   .parsley-errors-list { list-style:none; padding:4px 0 0; margin:0; }
-  .resume-form-wrap { max-width:900px; margin:0 auto; }
+  .resume-privacy { border:1px solid #e5e5e5; border-top:3px solid #f9b218; background:#fafbfc; padding:20px; font-size:13px; margin-bottom:20px; }
+  .resume-privacy p { margin-bottom:10px; }
+  .resume-form-wrap { max-width:1140px; margin:0 auto; }
   .resume-form-wrap .form-group { margin-bottom:18px; }
   .resume-form-wrap select.common-input { width:100%; height:42px; border:1px solid #ddd; border-radius:0; padding:0 14px; font-size:13px; color:#555; text-transform:uppercase; background:#fff; -webkit-appearance:auto; appearance:auto; }
   .resume-form-wrap .nice-select { display:none !important; }
   .resume-file { display:block; width:100%; margin:0; position:relative; border:1px dashed #b9bfc9; background:#fafbfc; padding:22px 16px; text-align:center; cursor:pointer; transition:border-color .2s, background .2s; }
   .resume-file:hover, .resume-file.has-file { border-color:#f9b218; background:#fffaf0; }
+  .resume-file:focus-within { outline:3px solid rgba(249,178,24,.45); outline-offset:3px; border-color:#f9b218; }
   .resume-file input[type=file] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
   .resume-file .rf-title { font-size:14px; font-weight:600; color:#1d2b4f; margin:0; }
   .resume-file .rf-hint { font-size:12px; color:#777; margin:4px 0 0; }
@@ -66,6 +69,8 @@
   <section class="contact-page-area section-gap">
     <div class="container">
       <div class="resume-form-wrap">
+        <div class="row">
+        <div class="col-lg-8">
         <form id="resumeForm" data-parsley-validate method="POST" action="save-resume.php" class="form-area contact-form" enctype="multipart/form-data">
 
           <!-- honeypot: humans never see this -->
@@ -119,14 +124,34 @@
             </div>
           </div>
 
+          <div class="row">
+            <div class="col-lg-12 form-group">
+              <label style="display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;font-size:13px;line-height:20px;text-transform:none;margin:0 0 4px;">
+<input type="checkbox" name="privacy_consent" value="yes" required style="display:inline-block;width:auto;flex:0 0 auto;margin:0;position:static;">
+<span>I accept the <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+</label>
+<p class="form-note" style="font-size:11px;line-height:16px;color:#555;text-align:left;margin:0 0 8px;">DTSS uses your details to assess your application and keeps them up to 12 months.</p>
+            </div>
+          </div>
+
           <div class="row pt-2">
             <div class="col-lg-12 text-center">
               <button type="submit" class="btn">SUBMIT</button>
-              <p class="form-note">Your details are used only for recruitment at DTSS.</p>
             </div>
           </div>
 
         </form>
+        </div>
+        <aside class="col-lg-4" aria-label="Candidate privacy notice">
+          <div class="resume-privacy">
+            <h5>How we use your data</h5>
+            <p><b>What we collect:</b> name, phone, email, position applied for, your resume and its contents, any message, plus IP address, referring page and submission time.</p>
+            <p><b>Why:</b> to assess your application and contact you about it; technical details are used for security and record-keeping.</p>
+            <p><b>How long:</b> up to 12 months from submission. If you are hired, it becomes part of your employment record.</p>
+            <p>You may ask us to access, correct or delete your data. <a href="privacy-policy.php">Read the full Privacy Policy</a>.</p>
+          </div>
+        </aside>
+        </div>
       </div>
     </div>
   </section>

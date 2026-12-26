@@ -15,6 +15,10 @@
      html{
         scroll-behavior: smooth;
      }
+    .form-control:focus {
+      box-shadow: none;
+      border-color: #ff6c00;
+    }
   </style>
 </head>
 <body>
@@ -78,11 +82,14 @@
             <input class="form-control mb-3" type="text" id="name" name="name" placeholder="Name" required>
             <input class="form-control mb-3" type="tel" id="phone" name="phone" placeholder="Contact Number"  title="Please enter a 10-digit phone number" required>
             <input class="form-control mb-3" type="email" id="email" name="email" placeholder="Work Email" required>
-            <button  id="downloadForm" type="submit" class="btn btn-primary">Submit</button>
+            <label class="mb-3" style="font-size:12px;line-height:18px;text-transform:none;margin-bottom:6px;"><input type="checkbox" name="privacy_consent" value="yes" required> I accept the <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.
+            </label>
+<p class="form-note" style="font-size:11px;line-height:16px;color:#555;text-align:left;margin:0 0 8px;">DTSS uses your details to send the report and keeps them up to 24 months.</p>
+            <button type="submit" class="btn btn-primary">Submit</button>
         </form>
 
     <div id="downloadLink" class="hidden">
-        <p>Thank you for providing your details! Click the link below to download the ZIP file:</p>
+        <p id="downloadReference">Thank you for providing your details! Click the link below to download the ZIP file:</p>
         <a id="downloadAnchor" href="data/ESG_Report_FY_2024-25.zip" download="ESG_Report_FY_2024-25.zip" target="_blank" rel="noopener noreferrer">
             Download ESG Report FY 2024-25
         </a><br>
@@ -113,62 +120,34 @@
 
 
   <?php include 'footer.php';?>
-   <script>
-        document.getElementById('submissionForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevents the default form submission behavior
-
-            // Hide the form
-            document.getElementById('submissionForm').classList.add('hidden');
-
-            // Show the download link
-            document.getElementById('downloadLink').classList.remove('hidden');
-        });
-    </script>
   <script>
-        document.getElementById('submissionForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevent the default form submission
+    document.getElementById('submissionForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      var form = this;
+      var button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
 
-            // Create FormData object
-            const formData = new FormData(this);
-
-            // Send data to PHP script
-            fetch('save_data.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Redirect to results page
-                    window.location.href = '#downloadLink';
-                } else {
-                    alert('Data Submited');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Data Submited');
-            });
-        });
-    </script>
-  <script>
-        document.getElementById('downloadForm').addEventListener('submit', function(event) {
-            event.preventDefault(); // Prevent form from submitting the traditional way
-
-            // Validate form
-            const name = document.getElementById('name').value;
-            const phone = document.getElementById('phone').value;
-            const email = document.getElementById('email').value;
-
-            if (name && phone && email) {
-                // Hide the form and show the download link
-                document.getElementById('downloadForm').classList.add('hidden');
-                document.getElementById('downloadLink').classList.remove('hidden');
-            } else {
-                alert('Please fill in all the required fields.');
+      fetch('save_data.php', { method: 'POST', body: new FormData(form) })
+        .then(function(response) {
+          return response.json().then(function(data) {
+            if (!response.ok || !data.success) {
+              throw new Error(data.message || 'Unable to save your request.');
             }
+            return data;
+          });
+        })
+        .then(function(data) {
+          document.getElementById('downloadReference').textContent =
+            'Thank you. Your reference ID is ' + data.reference_id + '. Download the report below:';
+          form.classList.add('hidden');
+          document.getElementById('downloadLink').classList.remove('hidden');
+        })
+        .catch(function(error) {
+          alert(error.message);
+          button.disabled = false;
         });
-    </script>
+    });
+  </script>
 
   <?php include 'footer-link.php';?>
 

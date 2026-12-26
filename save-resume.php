@@ -24,11 +24,11 @@ if ($spam !== '') {
 }
 
 /* --- collect --- */
-$name     = dtss_clean(isset($_POST['name']) ? $_POST['name'] : '', 120);
+$name     = dtss_clean(isset($_POST['name']) ? $_POST['name'] : '', 100);
 $phone    = dtss_clean(isset($_POST['phone']) ? $_POST['phone'] : '', 20);
 $email    = dtss_clean(isset($_POST['email']) ? $_POST['email'] : '', 150);
 $position = dtss_clean(isset($_POST['position']) ? $_POST['position'] : '', 100);
-$message  = dtss_clean(isset($_POST['message']) ? $_POST['message'] : '', 2000);
+$message  = dtss_clean(isset($_POST['message']) ? $_POST['message'] : '', 500);
 
 /* --- validate --- */
 $errors = array();
@@ -36,7 +36,7 @@ if ($name === '') {
     $errors[] = 'Please enter your name.';
 }
 $digits = preg_replace('/\D+/', '', $phone);
-if (strlen($digits) < 10 || strlen($digits) > 13) {
+if (!preg_match('/^[0-9]{10}$/', $digits)) {
     $errors[] = 'Please enter a valid phone number.';
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -44,6 +44,9 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 if ($position === '') {
     $errors[] = 'Please select the position you are applying for.';
+}
+if (!isset($_POST['privacy_consent']) || $_POST['privacy_consent'] !== 'yes') {
+    $errors[] = 'Please agree to the Privacy Policy before submitting your application.';
 }
 
 /* --- resume file --- */
@@ -116,45 +119,15 @@ $row = dtss_save_lead('resume', array(
     'message'         => $message,
     'resume'          => $stored,
     'resume_original' => dtss_clean($file['name'], 200),
-));
-
-/* --- email notification (never blocks the submission) --- */
-$scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host    = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'dtss.in';
-$baseUrl = $scheme . '://' . $host . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
-$dlLink  = $baseUrl . '/resume-download.php?id=' . rawurlencode($row['id']);
-
-$h = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
-$cells = array(
-    'Name'          => $h($name),
-    'Phone'         => $h($phone),
-    'Email'         => '<a href="mailto:' . $h($email) . '">' . $h($email) . '</a>',
-    'Position'      => $h($position),
-    'Message'       => nl2br($h($message)),
-    'Resume'        => '<a href="' . $h($dlLink) . '">Download ' . $h($file['name']) . '</a><br><small style="color:#777">Opens after admin login</small>',
-    'Submitted on'  => $h(isset($row['date']) ? $row['date'] : date('d-m-Y H:i:s')),
-);
-$rowsHtml = '';
-foreach ($cells as $label => $value) {
-    if ($value === '') {
-        continue;
+) + dtss_form_consent_fields('Recruitment and application follow-up'));
+if ($row === false) {
+    $storedPath = $dir . DIRECTORY_SEPARATOR . $stored;
+    if (is_file($storedPath) && !unlink($storedPath)) {
+        error_log('DTSS: failed to remove resume file after its submission could not be recorded.');
     }
-    $rowsHtml .= '<tr><td style="padding:8px 12px;border:1px solid #e5e5e5;background:#f7f7f7;font-weight:bold;width:140px;vertical-align:top">'
-        . $label . '</td><td style="padding:8px 12px;border:1px solid #e5e5e5">' . $value . '</td></tr>';
+    dtss_form_response(false, 'Application could not be recorded', 'Please try again or email your resume to contactus@dtss.in.', $back, $backLabel);
 }
-$html = '<html><body style="font-family:Arial,sans-serif;font-size:14px;color:#222">'
-    . '<div style="max-width:640px">'
-    . '<h2 style="color:#1d2b4f;margin:0 0 12px">New resume received - ' . $h($position) . '</h2>'
-    . '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%">' . $rowsHtml . '</table>'
-    . '<p style="color:#777;font-size:12px;margin-top:14px">All applications are also listed in the DTSS website dashboard.</p>'
-    . '</div></body></html>';
 
-dtss_send_mail(
-    dtss_notify_recipients('resume'),
-    'New resume: ' . $position . ' - ' . $name,
-    $html,
-    $email,
-    'form resume / id ' . $row['id']
-);
+dtss_notify_lead('resume', $row);
 
-dtss_form_response(true, 'Thank you for applying!', 'We have received your resume for the ' . $position . ' position. Our HR team will get in touch with you if your profile matches our requirements.', $back, $backLabel);
+dtss_form_response(true, 'Thank you for applying!', 'We have received your resume for the ' . $position . ' position. Reference ID: ' . $row['id'] . '. Our HR team will get in touch with you if your profile matches our requirements.', $back, $backLabel);

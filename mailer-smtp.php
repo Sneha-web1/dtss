@@ -40,6 +40,39 @@ function dtss_smtp_ok($reply, $codes)
     return in_array($code, (array) $codes, true);
 }
 
+/** Content headers and encoded body, with an optional file attached. */
+function dtss_mime_body($html, $attachment = null)
+{
+    $htmlPart = chunk_split(base64_encode($html), 76, "\r\n");
+    $data = $attachment ? @file_get_contents($attachment['path']) : false;
+    if ($data === false) {
+        return array(array('Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64'), $htmlPart);
+    }
+
+    $types = array(
+        'pdf'  => 'application/pdf',
+        'doc'  => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    );
+    $ext  = strtolower(pathinfo($attachment['path'], PATHINFO_EXTENSION));
+    $type = isset($types[$ext]) ? $types[$ext] : 'application/octet-stream';
+    $name = str_replace(array('"', "\r", "\n"), '', $attachment['name']);
+    $boundary = 'dtss_' . md5(uniqid('', true));
+
+    $body = '--' . $boundary . "\r\n"
+        . "Content-Type: text/html; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: base64\r\n\r\n"
+        . $htmlPart
+        . '--' . $boundary . "\r\n"
+        . 'Content-Type: ' . $type . '; name="' . $name . "\"\r\n"
+        . "Content-Transfer-Encoding: base64\r\n"
+        . 'Content-Disposition: attachment; filename="' . $name . "\"\r\n\r\n"
+        . chunk_split(base64_encode($data), 76, "\r\n")
+        . '--' . $boundary . '--';
+
+    return array(array('Content-Type: multipart/mixed; boundary="' . $boundary . '"'), $body);
+}
+
 /**
  * Send an HTML mail through SMTP.
  *
@@ -50,7 +83,7 @@ function dtss_smtp_ok($reply, $codes)
  * @param array        $log       filled with the SMTP transcript
  * @return bool
  */
-function dtss_smtp_send($to, $subject, $htmlBody, $replyTo = '', &$log = array())
+function dtss_smtp_send($to, $subject, $htmlBody, $replyTo = '', &$log = array(), $cc = array(), $attachment = null)
 {
     $log = array();
 
@@ -72,6 +105,8 @@ function dtss_smtp_send($to, $subject, $htmlBody, $replyTo = '', &$log = array()
         $log[] = 'No recipients';
         return false;
     }
+    $cc = array_filter(array_map('trim', (array) $cc));
+    $envelopeRecipients = array_merge($recipients, $cc);
 
     $from     = (DTSS_MAIL_FROM !== '') ? DTSS_MAIL_FROM : DTSS_SMTP_USER;
     $fromName = DTSS_MAIL_FROM_NAME;
@@ -171,7 +206,7 @@ function dtss_smtp_send($to, $subject, $htmlBody, $replyTo = '', &$log = array()
     }
 
     $accepted = 0;
-    foreach ($recipients as $rcpt) {
+    foreach ($envelopeRecipients as $rcpt) {
         $reply = dtss_smtp_cmd($socket, 'RCPT TO:<' . $rcpt . '>', $log);
         if (dtss_smtp_ok($reply, array('250', '251'))) {
             $accepted++;
@@ -199,15 +234,17 @@ function dtss_smtp_send($to, $subject, $htmlBody, $replyTo = '', &$log = array()
         'Subject: ' . $encodedSubject,
         'Message-ID: <' . (function_exists('random_bytes') ? bin2hex(random_bytes(8)) : uniqid('', true)) . '@' . DTSS_SMTP_HOST . '>',
         'MIME-Version: 1.0',
-        'Content-Type: text/html; charset=UTF-8',
-        'Content-Transfer-Encoding: base64',
     );
+    list($mimeHeaders, $body) = dtss_mime_body($htmlBody, $attachment);
+    $headers = array_merge($headers, $mimeHeaders);
+    if (!empty($cc)) {
+        $headers[] = 'Cc: ' . implode(', ', $cc);
+    }
     if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
         $headers[] = 'Reply-To: ' . $replyTo;
     }
 
-    $payload = implode("\r\n", $headers) . "\r\n\r\n"
-             . chunk_split(base64_encode($htmlBody), 76, "\r\n");
+    $payload = implode("\r\n", $headers) . "\r\n\r\n" . $body;
 
     fwrite($socket, $payload . "\r\n.\r\n");
     $log[] = 'C: [message body]';

@@ -41,7 +41,7 @@
 <h3 class="mb-3">2021-22</h3>
 <div class="row">
 <div class="col-md-3 upiosfg">
-<a href="img/sampark/Newsletter-07-02-22-Final.pdf" target="_blank">
+<a href="img/sampark/2022-q3-21-22.jpg" target="_blank">
 <div><img alt="" src="img/sampark/2022-q3-21-22.jpg" class="w-100"></div>
 <h3> SAMPARK Q3 21-22</h3>
 </a>

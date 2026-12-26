@@ -24,3 +24,4 @@ img/ESG_Report_FY_2024-25
 
 # Local files
 .DS_Store
+config.local.php

@@ -47,7 +47,7 @@
     
 <div class="col-md-3 upiosfg">
     <h3 class="mb-3">2021-22</h3>
-<a href="img/sampark/Newsletter-07-02-22-Final.pdf" target="_blank">
+<a href="img/sampark/2022-q3-21-22.jpg" target="_blank">
 <div><img alt="sampark-q3" src="img/sampark/2022-q3-21-22.jpg" class="w-100"></div>
 <h3> SAMPARK Q3 21-22</h3>
 </a>
@@ -55,7 +55,7 @@
 
 <div class="col-md-3 upiosfg">
     <h3 class="mb-3">2025-26</h3>
-<a href="img/sampark/sampark2526.pdf" target="_blank">
+<a href="img/sampark/sampark magazine v5 Fn.jpg" target="_blank">
 <div><img alt="sampark-q3" src="img/sampark/sampark magazine v5 Fn.jpg" class="w-100"></div>
 <h3> SAMPARK Q2 25-26</h3>
 </a>
@@ -64,7 +64,7 @@
 
 <div class="col-md-3 upiosfg">
     <h3 class="mb-3">2025-26</h3>
-<a href="img/sampark/Sampark 3.0.pdf" target="_blank">
+<a href="img/sampark/sampark cover page.jpeg" target="_blank">
 <div><img alt="sampark-q3" src="img/sampark/sampark cover page.jpeg" class="w-100"></div>
 <h3> SAMPARK Q3 25-26</h3>
 </a>
@@ -72,7 +72,7 @@
 
 <div class="col-md-3 upiosfg">
     <h3 class="mb-3">2025-26</h3>
-<a href="img/sampark/Sampark 4.0.pdf" target="_blank">
+<a href="img/sampark/Sampark.jpeg" target="_blank">
 <div><img alt="sampark-q3" src="img/sampark/Sampark.jpeg" class="w-100"></div>
 <h3> SAMPARK Q4 25-26</h3>
 </a>
@@ -81,7 +81,7 @@
 
 <div class="col-md-3 upiosfg">
     <h3 class="mb-3">2026-27</h3>
-<a href="img/sampark/SAMPARK_Q1FY27.pdf" target="_blank">
+<a href="img/sampark/SAMPARK_Q1FY27.png" target="_blank">
 <div><img alt="sampark-q3" src="img/sampark/SAMPARK_Q1FY27.png" class="w-100"></div>
 <h3> SAMPARK Q1 26-27</h3>
 </a>

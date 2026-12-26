@@ -7,10 +7,10 @@
  * and paste it into DTSS_ADMIN_HASH below.
  */
 
-define('DTSS_ADMIN_USER', 'dtss');
+define('DTSS_ADMIN_USER', 'dtss_admin');
 
-// Hash of the current password: dtss@2026
-define('DTSS_ADMIN_HASH', '$2y$12$m9Eb.MK0BpH/AuEy9sJbguay84d3MPwVrcHK6G7IAlPonCSFDAe4u');
+// Password hash (never write the plain password here).
+define('DTSS_ADMIN_HASH', '$2y$10$VRA.BWjH83iY9759kh0MH.wboBKqBwPEk812UNOKka3MQMjnz4f9u');
 
 // Auto logout after 45 minutes of inactivity.
 define('DTSS_ADMIN_IDLE_TIMEOUT', 45 * 60);

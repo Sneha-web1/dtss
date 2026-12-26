@@ -43,6 +43,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         } else {
             $notice = 'Entry could not be found.';
         }
+    } elseif ($_POST['action'] === 'record_grievance_response') {
+        $id = isset($_POST['id']) ? $_POST['id'] : '';
+        $summary = isset($_POST['response_summary']) ? $_POST['response_summary'] : '';
+        if (dtss_record_grievance_response($id, $summary)) {
+            $notice = 'Response date and outcome recorded.';
+        } else {
+            $notice = 'Response could not be recorded. Check that the grievance is still open and that a response summary was entered.';
+        }
     }
 }
 
@@ -311,8 +319,15 @@ function dtss_e($v)
       </form>
     </div>
     <div style="padding:16px 18px;font-size:13px;color:#555;line-height:1.7">
-      Every new enquiry is emailed to
-      <strong><?php echo dtss_e(implode(', ', dtss_notify_recipients())); ?></strong>.
+      <?php if ($activeForm === 'all') { ?>
+        General enquiry notifications are emailed to
+        <strong><?php echo dtss_e(implode(', ', dtss_notify_recipients())); ?></strong>.
+        Privacy grievance alerts are sent separately to
+        <strong><?php echo dtss_e(implode(', ', dtss_notify_recipients('grievance'))); ?></strong>.
+      <?php } else { ?>
+        Notifications for this form are emailed to
+        <strong><?php echo dtss_e(implode(', ', dtss_notify_recipients($activeForm))); ?></strong>.
+      <?php } ?>
       Delivery method:
       <?php if ($smtpOn) { ?>
         <span class="tag" style="background:#e9f5ea;color:#3f7d45">SMTP via <?php echo dtss_e(DTSS_SMTP_HOST); ?></span>
@@ -339,6 +354,13 @@ function dtss_e($v)
         echo ($search !== '' || $dateFrom !== '' || $dateTo !== '') ? ' (filtered)' : ''; ?></span>
     </div>
 
+    <?php if ($activeForm === 'grievance') { ?>
+      <div class="notice" style="margin:14px 18px 0">
+        Review open grievances promptly. Send the response to the complainant first, then log its date and a brief outcome below.
+        The website response target is within one month of receipt.
+      </div>
+    <?php } ?>
+
     <?php if (empty($rowsView)) { ?>
       <div class="empty">
         <b>No enquiries found</b>
@@ -356,7 +378,7 @@ function dtss_e($v)
             <?php foreach ($columns as $key => $label) { ?>
               <th><?php echo dtss_e($label); ?></th>
             <?php } ?>
-            <th style="width:70px"></th>
+            <th style="width:<?php echo ($activeForm === 'grievance' || $activeForm === 'all') ? '260px' : '70px'; ?>"></th>
           </tr>
         </thead>
         <tbody>
@@ -390,12 +412,24 @@ function dtss_e($v)
                 <?php } elseif ($key === 'mobile_no') { ?>
                   <td><?php echo $val === '' ? '<span style="color:#c9c9c9">&mdash;</span>'
                         : '<a class="mail" href="tel:' . dtss_e($val) . '">' . dtss_e($val) . '</a>'; ?></td>
+                <?php } elseif ($key === 'status' && $val === 'Open' && !empty($row['response_due']) && $row['response_due'] < date('Y-m-d')) { ?>
+                  <td><span class="tag" style="background:#fdecea;color:#a33">Overdue</span></td>
                 <?php } else { ?>
                   <td><?php echo $val === '' ? '<span style="color:#c9c9c9">&mdash;</span>' : dtss_e($val); ?></td>
                 <?php }
             } ?>
 
             <td>
+              <?php if ($row['_form'] === 'grievance' && isset($row['status']) && $row['status'] === 'Open') { ?>
+                <a class="mail" href="mailto:<?php echo rawurlencode(isset($row['email']) ? $row['email'] : ''); ?>?subject=<?php echo rawurlencode('Re: DTSS privacy grievance ' . (isset($row['id']) ? $row['id'] : '')); ?>">Email complainant</a>
+                <form method="post" style="margin:8px 0">
+                  <input type="hidden" name="csrf" value="<?php echo dtss_e($csrf); ?>">
+                  <input type="hidden" name="action" value="record_grievance_response">
+                  <input type="hidden" name="id" value="<?php echo dtss_e(isset($row['id']) ? $row['id'] : ''); ?>">
+                  <textarea name="response_summary" required maxlength="1200" rows="2" style="width:100%;margin:6px 0" placeholder="Brief response outcome"></textarea>
+                  <button class="btn sm" type="submit">Log response sent</button>
+                </form>
+              <?php } ?>
               <form method="post" onsubmit="return confirm('Delete this enquiry permanently?');" style="margin:0">
                 <input type="hidden" name="csrf" value="<?php echo dtss_e($csrf); ?>">
                 <input type="hidden" name="action" value="delete">

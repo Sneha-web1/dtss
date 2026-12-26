@@ -1,5 +1,10 @@
-
 <!-- ================ Start Header Area ================= -->
+<?php
+  if (session_id() === '') { @session_start(); }
+  $auditPopupError = isset($_SESSION['dtss_form_error']) && $_SESSION['dtss_form_error']['source'] === 'popup'
+    ? $_SESSION['dtss_form_error'] : null;
+  $auditPopupValues = isset($_SESSION['dtss_form_values']) ? $_SESSION['dtss_form_values'] : array();
+?>
   <a class="book-free-facility" href="#" aria-label="book-free-facility">
   <img src="img/book-free-facility-audit.png" alt="" class="img-fluid" />
   </a>
@@ -12,6 +17,16 @@
          <!--<a href="tel:080-76465555"></i>/+91 8076465555</a>-->
          <a class="pr-4" href="mailto:contactus@dtss.in" aria-label="mail"><i class="fa fa-envelope"></i> contactus@dtss.in</a>
        </div>
+
+       <?php if ($auditPopupError): ?>
+       <script>
+       document.addEventListener('DOMContentLoaded', function () {
+         if (window.jQuery) {
+           jQuery('#exampleModal').modal('show');
+         }
+       });
+       </script>
+       <?php endif; ?>
         <div class="col-lg-5 col-md-5">
         <div class="top-social">
           <a href="https://www.linkedin.com/company/dusters-total-solution-services-private-limited" aria-label="linkedin"><i class="fa fa-linkedin"></i></a>
@@ -90,7 +105,7 @@
                 <a class="dropdown-item" href="case-studies">Case studies</a>
                 <a class="dropdown-item" href="blogs">Blogs</a>
                 <!--<a class="dropdown-item" href="Whitepapers.php">Whitepapers</a>-->
-               
+              </div>
             </li>
 
             <li class="dropdown">
@@ -133,8 +148,9 @@
            </li>
 
             <li class="dropdown">
-              <a class="dropdown-toggle" href="#" data-toggle="dropdown">Contact</a>
+              <a class="dropdown-toggle" href="contact-us.php" data-toggle="dropdown">Contact</a>
               <div class="dropdown-menu">
+                <a class="dropdown-item" href="contact-us.php">Contact Us</a>
                 <a class="dropdown-item" href="branch-locator">Branch Office Locator</a>
               </div>
             </li>
@@ -149,6 +165,58 @@
 
   </header>
   <style type="text/css">
+    @media (min-width: 992px) {
+      .default-header {
+        z-index: 1000001 !important;
+      }
+      .navbar-nav > .dropdown {
+        position: relative;
+      }
+      .navbar-nav > .dropdown > .dropdown-toggle {
+        position: relative;
+        display: inline-block;
+        width: auto;
+        padding-right: 22px !important;
+        white-space: nowrap;
+      }
+      .navbar-nav > .dropdown > .dropdown-toggle::after {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        display: block;
+        width: 10px;
+        height: 10px;
+        border: 0;
+        line-height: 10px;
+        margin: 0;
+        transform: translateY(-50%);
+      }
+      .navbar-nav > .dropdown > .dropdown-menu {
+        display: none !important;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin: 0;
+        min-width: 220px;
+        padding: 8px 0;
+        border: 1px solid #e5e5e5;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        opacity: 1;
+        visibility: visible;
+        z-index: 1000002;
+      }
+      .navbar-nav > .dropdown:last-child > .dropdown-menu {
+        right: 0;
+        left: auto;
+      }
+      .navbar-nav > .dropdown:hover > .dropdown-menu,
+      .navbar-nav > .dropdown:focus-within > .dropdown-menu,
+      .navbar-nav > .dropdown > .dropdown-menu.show {
+        display: block !important;
+      }
+    }
     .parsley-required{
       color: red;
     }
@@ -185,17 +253,29 @@
           </div>
 
       <div class="modal-body">
+          <?php if ($auditPopupError): ?>
+            <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($auditPopupError['message'], ENT_QUOTES, 'UTF-8'); ?></div>
+          <?php endif; ?>
           <div class="form-group">
-            <input type="text" class="form-control" name="name" placeholder="Name" required="">
+            <label for="auditPopupName">Name</label>
+            <input type="text" id="auditPopupName" class="form-control" name="name" placeholder="Name" required="" value="<?php echo htmlspecialchars(isset($auditPopupValues['name']) ? $auditPopupValues['name'] : '', ENT_QUOTES, 'UTF-8'); ?>">
           </div>
            <div class="form-group">
-            <input type="text" class="form-control" name="email" placeholder="Work Email" data-parsley-error-message="Please enter valid email." data-parsley-pattern="^([\w\-\.]+)@((\[([0-9]{1,3}\.){3}[0-9]{1,3}\])|(([\w\-]+\.)+)([a-zA-Z]{2,4}))$" required="">
+            <label for="auditPopupEmail">Work Email</label>
+            <input type="email" id="auditPopupEmail" class="form-control" name="email" placeholder="Work Email" data-parsley-error-message="Please enter valid email." required="" value="<?php echo htmlspecialchars(isset($auditPopupValues['email']) ? $auditPopupValues['email'] : '', ENT_QUOTES, 'UTF-8'); ?>">
           </div>
           <div class="form-group">
-            <input type="number" class="form-control" name="mobile_no" placeholder="Contact Number" data-parsley-minlength="10" data-parsley-maxlength="10" data-parsley-minlength-message="Contact Number should be 10 digit." data-parsley-maxlength-message="Contact Number should be 10 digit." required="">
+            <label for="auditPopupPhone">Contact Number</label>
+            <input type="tel" id="auditPopupPhone" class="form-control" name="mobile_no" placeholder="Contact Number" pattern="[0-9+ ()-]{10,15}" data-parsley-pattern="^[+]?[0-9 -]{10,15}$" data-parsley-pattern-message="Please enter a valid 10 to 15 digit contact number" required="" value="<?php echo htmlspecialchars(isset($auditPopupValues['mobile_no']) ? $auditPopupValues['mobile_no'] : (isset($auditPopupValues['phone']) ? $auditPopupValues['phone'] : ''), ENT_QUOTES, 'UTF-8'); ?>">
           </div>
           <div class="form-group">
-            <input type="text" class="form-control" name="organisation_name" placeholder="Organisation Name" required="">
+            <label for="auditPopupOrganisation">Organisation Name</label>
+            <input type="text" id="auditPopupOrganisation" class="form-control" name="organisation_name" placeholder="Organisation Name" required="" value="<?php echo htmlspecialchars(isset($auditPopupValues['organisation_name']) ? $auditPopupValues['organisation_name'] : (isset($auditPopupValues['organization_name']) ? $auditPopupValues['organization_name'] : ''), ENT_QUOTES, 'UTF-8'); ?>">
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px;line-height:18px;text-transform:none;margin-bottom:6px;"><input type="checkbox" name="privacy_consent" value="yes" required> I accept the <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.
+            </label>
+<p class="form-note" style="font-size:11px;line-height:16px;color:#555;text-align:left;margin:0 0 8px;">DTSS uses your details to respond to this request and keeps them up to 24 months.</p>
           </div>
 
                </div>

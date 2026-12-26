@@ -47,6 +47,13 @@
                 <div class="form-group">
                 <textarea class="common-textarea form-control" name="message" placeholder="Enter Messege" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter Messege'" required></textarea>
               </div>
+                <div class="form-group text-left">
+                  <label style="display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;font-size:13px;line-height:20px;text-transform:none;margin:0 0 4px;">
+<input type="checkbox" name="privacy_consent" value="yes" required style="display:inline-block;width:auto;flex:0 0 auto;margin:0;position:static;">
+<span>I accept the <a href="privacy-policy.php" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+</label>
+<p class="form-note" style="font-size:11px;line-height:16px;color:#555;text-align:left;margin:0 0 8px;">DTSS uses your details to answer your enquiry and keeps them up to 24 months.</p>
+                </div>
                 <div class="alert-msg" style="text-align: left;"></div>
                 <button class="btn">Send Message</button>
                 </div>
